@@ -160,7 +160,7 @@ Ref: user_picks.user_id > users.id [delete: cascade]
 Ref: user_picks.(category_id, nominee_id) > nominations.(category_id, nominee_id) [delete: restrict]  // RN03
 ```
 
-> No arquivo DBML do Felipe havia dois resíduos para corrigir: `votin_open` → `voting_open`, e o índice ainda com nome e nota em português (`ux_nominations_vencedora` / `eh_vencedora`).
+> No código, isso foi alinhado na migration `AlignModel` (01/12): tabelas do Identity renomeadas e `nominees` com `name varchar(150)` (sem índice único; a deduplicação é por nome + descrição), `description varchar(200)` e `image_url varchar(500)`.
 
 ### Configuração no EF (pontos importantes)
 
@@ -169,7 +169,7 @@ Ref: user_picks.(category_id, nominee_id) > nominations.(category_id, nominee_id
 - `HasFilter("is_winner")` e `HasCheckConstraint(..., "id = 1")` recebem **SQL puro** (nomes snake_case).
 - `pool_settings` é criada pelo `HasData` com `Id = 1`, `VotingOpen = false` e uma **data fixa** (nunca `UtcNow`).
 - Datas: `DateTimeOffset` sempre em UTC (`DateTimeOffset.UtcNow`), porque o Npgsql exige isso para `timestamptz`.
-- Navegações: criar só as que as consultas percorrem. Recomendado: manter `User.Picks` e **remover `UserPick.User`**, configurando com `HasOne<User>().WithMany(u => u.Picks).HasForeignKey(p => p.UserId)`.
+- Navegações: `User.Picks` e `UserPick.User` existem (as duas pontas, por decisão do Felipe).
 - O seed do usuário admin **não** usa `HasData` (hash e stamps mudam a cada geração); será feito por código com `UserManager` na tarefa de autenticação.
 
 ---
@@ -227,20 +227,17 @@ Rotas planejadas para indicações:
 
 **Importação (recomendada para o dia 05/12):** `POST /api/admin/catalog/import` com um JSON agrupado por categoria (`[{ category, displayOrder, nominees: [{ name, description, imageUrl }] }]`). Usa "encontra ou cria" para os indicados, sempre associa, e roda tudo numa transação. Evita cadastrar cerca de 30 categorias, 100 indicados e 150 vínculos pelo Swagger, um por um.
 
-### Autenticação (decisão: o mais "out of the box" possível)
+### Autenticação (Identity + cookie, endpoints próprios)
 
 ```csharp
-builder.Services.AddIdentityApiEndpoints<User>()
-    .AddRoles<IdentityRole<Guid>>()
+builder.Services.AddIdentity<User, IdentityRole<Guid>>(...)
     .AddEntityFrameworkStores<AppDbContext>();
-
-app.MapGroup("/api/auth").MapIdentityApi<User>();
 ```
 
-- **Cookie** em vez de token: o Caddy serve front e API no mesmo domínio (em dev, o proxy do Vite faz isso). Cookie `HttpOnly`, sem armazenar token no front. Login: `POST /api/auth/login?useCookies=true`.
-- Ficam prontos: `/refresh`, `/resetPassword`, `/manage/info` e logout via cookie.
-- Escritos à mão: **cadastro** (o `/register` pronto usa o e-mail como username) e, opcionalmente, **login** com `SignInManager.PasswordSignInAsync` (o campo do login pronto se chama `email`, mas aceita o username).
-- `/forgotPassword` exige implementar `IEmailSender<User>` (fica em "se der tempo").
+- **Cookie** em vez de token: o Caddy serve front e API no mesmo domínio (em dev, o proxy do Vite faz isso). Cookie `HttpOnly` (`palpitheon.auth`), sem armazenar token no front. 401/403 em vez de redirecionar.
+- Endpoints, todos em `AuthController`: `POST /api/auth/signup`, `/signin` (e-mail ou username), `/logout`, `/change-password` e `GET /api/auth/me`.
+- **`MapIdentityApi` foi removido (01/12):** com cookie e sem envio de e-mail, nenhum endpoint pronto era útil (`/register` usava o e-mail como username; `/refresh` é para bearer; confirmação e reset de senha dependem de e-mail).
+- Sem confirmação de e-mail. Recuperação de senha (RF03) exige implementar o envio de e-mail (fica em "se der tempo"); até lá o admin reseta na mão.
 - JWT na mão ficou descartado (seria token de 7 dias + chave em variável de ambiente).
 
 ### Consulta de palpites (planejada)
@@ -352,10 +349,14 @@ dotnet ef database update --project src/Palpitheon.Api
 - [x] Postgres rodando no Docker (porta 5433)
 - [x] Swagger UI funcionando
 - [x] Entidades, `AppDbContext` e migration `InitialCreate` aplicada
+- [x] Categorias: CRUD e GET com indicados; `Result` + `AddProblemDetails` (01/12)
+- [x] Importação do catálogo, idempotente (`POST /api/admin/catalog/import`)
+- [x] Definir/trocar/remover vencedor (`PUT|DELETE /api/admin/categories/{id}/winner`) · abrir/fechar votação (`GET /api/voting`, `PUT /api/admin/voting`)
+- [x] Cadastro e login com Identity + cookie: `POST /api/auth/signup`, `/signin` (e-mail ou username), `/logout`, `/change-password`, `GET /api/auth/me` (sem `MapIdentityApi`). Senha mínima de 8 caracteres, sem outras exigências.
 
-### Em andamento
+### Próximo
 
-- [ ] Categorias: CRUD e GET com indicados
+- [ ] Role Admin, seed e proteção (`[Authorize]` / `[Authorize(Roles = "Admin")]` ainda não aplicados)
 
 ### Cronograma (refeito em 01/12, cerca de 2h por dia útil e 5h por dia de fim de semana)
 
@@ -390,5 +391,4 @@ Por que nessa ordem:
 
 ### Pendências técnicas
 
-1. Corrigir os resíduos do DBML (`voting_open`, índice `ux_nominations_winner`) e conferir se o código está igual.
-2. Remover a navegação `UserPick.User`, se ainda não foi feito. Não gera migration.
+- [x] Código conferido com a modelagem (migration `AlignModel`). Se o arquivo DBML ainda tiver `votin_open` ou o índice em português, corrigir lá.

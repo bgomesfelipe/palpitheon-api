@@ -18,6 +18,16 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     {
         base.OnModelCreating(builder);
 
+        // O Identity define os nomes das tabelas explicitamente (AspNet*), então a
+        // convenção snake_case não os alcança: renomeamos aqui.
+        builder.Entity<User>().ToTable("users");
+        builder.Entity<IdentityRole<Guid>>().ToTable("roles");
+        builder.Entity<IdentityUserRole<Guid>>().ToTable("user_roles");
+        builder.Entity<IdentityUserClaim<Guid>>().ToTable("user_claims");
+        builder.Entity<IdentityUserLogin<Guid>>().ToTable("user_logins");
+        builder.Entity<IdentityUserToken<Guid>>().ToTable("user_tokens");
+        builder.Entity<IdentityRoleClaim<Guid>>().ToTable("role_claims");
+
         builder.Entity<Category>(e =>
         {
             e.Property(c => c.Name).HasMaxLength(100);
@@ -26,8 +36,10 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
 
         builder.Entity<Nominee>(e =>
         {
-            e.Property(c => c.Name).HasMaxLength(100);
-            e.HasIndex(c => c.Name).IsUnique();
+            e.Property(n => n.Name).HasMaxLength(150);
+            e.Property(n => n.Description).HasMaxLength(200);
+            e.Property(n => n.ImageUrl).HasMaxLength(500);
+            e.HasIndex(n => n.Name);
         });
 
         builder.Entity<Nomination>(e =>

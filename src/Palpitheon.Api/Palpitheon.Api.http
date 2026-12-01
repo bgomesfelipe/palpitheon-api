@@ -1,6 +1,84 @@
-@Palpitheon.Api_HostAddress = http://localhost:5181
+@host = http://localhost:5181
 
-GET {{Palpitheon.Api_HostAddress}}/weatherforecast/
-Accept: application/json
+### ---------- Auth (cookie) ----------
+
+POST {{host}}/api/auth/signup
+Content-Type: application/json
+
+{ "email": "ana@example.com", "userName": "ana", "password": "senha123" }
 
 ###
+POST {{host}}/api/auth/signin
+Content-Type: application/json
+
+{ "login": "ana", "password": "senha123" }
+
+###
+GET {{host}}/api/auth/me
+
+###
+POST {{host}}/api/auth/change-password
+Content-Type: application/json
+
+{ "currentPassword": "senha123", "newPassword": "senha456" }
+
+###
+POST {{host}}/api/auth/logout
+
+### ---------- Catálogo ----------
+
+POST {{host}}/api/admin/catalog/import
+Content-Type: application/json
+
+[
+  {
+    "category": "Game of the Year",
+    "displayOrder": 1,
+    "nominees": [
+      { "name": "Hollow Knight: Silksong", "description": "Team Cherry", "imageUrl": "https://example.com/silksong.jpg" },
+      { "name": "Grand Theft Auto VI", "description": "Rockstar Games" }
+    ]
+  }
+]
+
+### ---------- Categorias ----------
+
+GET {{host}}/api/categories
+
+###
+GET {{host}}/api/categories/1
+
+###
+POST {{host}}/api/admin/categories
+Content-Type: application/json
+
+{ "name": "Best Narrative", "displayOrder": 2 }
+
+###
+PUT {{host}}/api/admin/categories/1
+Content-Type: application/json
+
+{ "name": "Game of the Year", "displayOrder": 1 }
+
+###
+DELETE {{host}}/api/admin/categories/2
+
+### ---------- Votação ----------
+
+GET {{host}}/api/voting
+
+###
+PUT {{host}}/api/admin/voting
+Content-Type: application/json
+
+{ "open": false }
+
+### ---------- Vencedor (exige votação fechada) ----------
+
+PUT {{host}}/api/admin/categories/1/winner
+Content-Type: application/json
+
+{ "nomineeId": 1 }
+
+###
+DELETE {{host}}/api/admin/categories/1/winner
