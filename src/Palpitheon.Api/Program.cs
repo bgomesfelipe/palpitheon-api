@@ -1,9 +1,11 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Palpitheon.Api.Domain;
 using Palpitheon.Api.Features.Catalog;
 using Palpitheon.Api.Features.Categories;
 using Palpitheon.Api.Features.Nominations;
+using Palpitheon.Api.Features.Picks;
 using Palpitheon.Api.Features.Voting;
 using Palpitheon.Api.Infrastructure;
 
@@ -51,19 +53,27 @@ builder.Services.ConfigureApplicationCookie(options =>
     };
 });
 
+// RF02: sem login, nada fica acessível. Endpoints públicos usam [AllowAnonymous];
+// os de admin, [Authorize(Roles = Roles.Admin)].
+builder.Services.AddAuthorizationBuilder()
+    .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
+
 builder.Services.AddScoped<CategoriesService>();
 builder.Services.AddScoped<CatalogService>();
 builder.Services.AddScoped<VotingService>();
 builder.Services.AddScoped<NominationsService>();
+builder.Services.AddScoped<PicksService>();
 
 var app = builder.Build();
+
+await app.SeedAdminAsync();
 
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
+    app.MapOpenApi().AllowAnonymous(); // senão a fallback policy bloqueia o documento do Swagger
     app.UseSwaggerUI(options =>
     {
         options.SwaggerEndpoint("/openapi/v1.json", "Palpitheon v1");

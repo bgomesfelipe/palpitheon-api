@@ -1,9 +1,11 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Palpitheon.Api.Common;
 
 namespace Palpitheon.Api.Features.Nominations;
 
 [ApiController]
+[Authorize(Roles = Roles.Admin)]
 [Route("api/admin/categories/{categoryId:int}")]
 [Tags("Nominations")]
 public class NominationsController(NominationsService service) : ControllerBase

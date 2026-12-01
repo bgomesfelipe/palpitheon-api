@@ -13,6 +13,12 @@ Content-Type: application/json
 
 { "login": "ana", "password": "senha123" }
 
+### Login do admin (criado na subida a partir de Admin:* dos user-secrets)
+POST {{host}}/api/auth/signin
+Content-Type: application/json
+
+{ "login": "admin", "password": "troque-esta-senha" }
+
 ###
 GET {{host}}/api/auth/me
 
@@ -82,3 +88,16 @@ Content-Type: application/json
 
 ###
 DELETE {{host}}/api/admin/categories/1/winner
+
+### ---------- Palpites ----------
+
+GET {{host}}/api/picks/me
+
+### Palpites de outro usuário (403 com a votação aberta)
+GET {{host}}/api/picks/00000000-0000-0000-0000-000000000000
+
+### Registrar ou trocar palpite (exige votação aberta)
+PUT {{host}}/api/picks/1
+Content-Type: application/json
+
+{ "nomineeId": 1 }

@@ -1,4 +1,6 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Palpitheon.Api.Common;
 
 namespace Palpitheon.Api.Features.Voting;
 
@@ -13,6 +15,7 @@ public class VotingController(VotingService service) : ControllerBase
         Ok(await service.GetStatusAsync(ct));
 
     /// <summary>Abre (<c>{ "open": true }</c>) ou fecha (<c>{ "open": false }</c>) a votação.</summary>
+    [Authorize(Roles = Roles.Admin)]
     [HttpPut("admin/voting")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> SetOpen(SetVotingRequest request, CancellationToken ct)

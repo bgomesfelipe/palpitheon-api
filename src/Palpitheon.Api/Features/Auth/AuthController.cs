@@ -12,6 +12,7 @@ namespace Palpitheon.Api.Features.Auth;
 public class AuthController(UserManager<User> userManager, SignInManager<User> signInManager) : ControllerBase
 {
     /// <summary>Cria a conta com e-mail, username e senha (RF01) e já deixa o usuário logado.</summary>
+    [AllowAnonymous]
     [HttpPost("signup")]
     [ProducesResponseType<CurrentUserResponse>(StatusCodes.Status201Created)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
@@ -31,6 +32,7 @@ public class AuthController(UserManager<User> userManager, SignInManager<User> s
     }
 
     /// <summary>Login por e-mail ou username (RF02). Responde com o cookie de autenticação.</summary>
+    [AllowAnonymous]
     [HttpPost("signin")]
     [ProducesResponseType<CurrentUserResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
@@ -54,6 +56,7 @@ public class AuthController(UserManager<User> userManager, SignInManager<User> s
         return Ok(ToResponse(user));
     }
 
+    [AllowAnonymous]
     [HttpPost("logout")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Logout()

@@ -6,7 +6,8 @@ public enum ResultStatus
 {
     Ok,
     NotFound,
-    Conflict
+    Conflict,
+    Forbidden
 }
 
 public class Result
@@ -23,6 +24,7 @@ public class Result
     public static Result Ok() => new(ResultStatus.Ok, null);
     public static Result NotFound(string? message = null) => new(ResultStatus.NotFound, message);
     public static Result Conflict(string message) => new(ResultStatus.Conflict, message);
+    public static Result Forbidden(string message) => new(ResultStatus.Forbidden, message);
 }
 
 public sealed class Result<T> : Result
@@ -37,6 +39,7 @@ public sealed class Result<T> : Result
     public static Result<T> Ok(T value) => new(ResultStatus.Ok, value, null);
     public static new Result<T> NotFound(string? message = null) => new(ResultStatus.NotFound, default, message);
     public static new Result<T> Conflict(string message) => new(ResultStatus.Conflict, default, message);
+    public static new Result<T> Forbidden(string message) => new(ResultStatus.Forbidden, default, message);
 }
 
 public static class ResultExtensions
@@ -47,6 +50,8 @@ public static class ResultExtensions
         {
             ResultStatus.NotFound => controller.Problem(statusCode: StatusCodes.Status404NotFound, detail: result.Error),
             ResultStatus.Conflict => controller.Problem(statusCode: StatusCodes.Status409Conflict, detail: result.Error),
+            // Problem(403) em vez de Forbid(): com cookie, o Forbid() passa pelo handler de autenticação.
+            ResultStatus.Forbidden => controller.Problem(statusCode: StatusCodes.Status403Forbidden, detail: result.Error),
             _ => throw new InvalidOperationException("Result de sucesso não vira ProblemDetails.")
         };
 

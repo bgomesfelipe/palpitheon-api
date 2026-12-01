@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Palpitheon.Api.Common;
 
@@ -19,6 +20,7 @@ public class CategoriesController(CategoriesService service) : ControllerBase
     public async Task<IActionResult> GetCategoryById(int id, CancellationToken ct) =>
         this.ToOk(await service.GetByIdAsync(id, ct));
 
+    [Authorize(Roles = Roles.Admin)]
     [HttpPost("admin/categories")]
     [ProducesResponseType<CategoryResponse>(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
@@ -30,6 +32,7 @@ public class CategoriesController(CategoriesService service) : ControllerBase
             : this.ToProblem(result);
     }
 
+    [Authorize(Roles = Roles.Admin)]
     [HttpPut("admin/categories/{id:int}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -37,6 +40,7 @@ public class CategoriesController(CategoriesService service) : ControllerBase
     public async Task<IActionResult> Update(int id, CategoryRequest request, CancellationToken ct) =>
         this.ToNoContent(await service.UpdateAsync(id, request, ct));
 
+    [Authorize(Roles = Roles.Admin)]
     [HttpDelete("admin/categories/{id:int}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]

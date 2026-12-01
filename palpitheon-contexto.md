@@ -354,9 +354,18 @@ dotnet ef database update --project src/Palpitheon.Api
 - [x] Definir/trocar/remover vencedor (`PUT|DELETE /api/admin/categories/{id}/winner`) · abrir/fechar votação (`GET /api/voting`, `PUT /api/admin/voting`)
 - [x] Cadastro e login com Identity + cookie: `POST /api/auth/signup`, `/signin` (e-mail ou username), `/logout`, `/change-password`, `GET /api/auth/me` (sem `MapIdentityApi`). Senha mínima de 8 caracteres, sem outras exigências.
 
+- [x] Role Admin, seed e proteção: fallback policy exige login em tudo (RF02); `[AllowAnonymous]` só em signup/signin/logout e no `/openapi`; `[Authorize(Roles = Roles.Admin)]` nos endpoints `/api/admin/*`. Admin criado na subida (`Infrastructure/AdminSeeder.cs`) a partir de `Admin:UserName`, `Admin:Email` e `Admin:Password` (user-secrets em dev, `Admin__*` em produção); idempotente, nunca sobrescreve a senha
+- [x] Palpites: `PUT /api/picks/{categoryId}` (upsert com `ON CONFLICT`; 409 com votação fechada; 404 se o indicado não é da categoria), `GET /api/picks/me` e `GET /api/picks/{userId}` (403 com votação aberta). `IsHit = false` também quando não palpitou; o front distingue por `Pick == null`
+
+```bash
+dotnet user-secrets set "Admin:UserName" "admin" --project src/Palpitheon.Api
+dotnet user-secrets set "Admin:Email" "admin@exemplo.com" --project src/Palpitheon.Api
+dotnet user-secrets set "Admin:Password" "<senha>" --project src/Palpitheon.Api
+```
+
 ### Próximo
 
-- [ ] Role Admin, seed e proteção (`[Authorize]` / `[Authorize(Roles = "Admin")]` ainda não aplicados)
+- [ ] Ranking (API) com `DENSE_RANK`
 
 ### Cronograma (refeito em 01/12, cerca de 2h por dia útil e 5h por dia de fim de semana)
 

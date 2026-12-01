@@ -1,8 +1,11 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Palpitheon.Api.Common;
 
 namespace Palpitheon.Api.Features.Catalog;
 
 [ApiController]
+[Authorize(Roles = Roles.Admin)]
 [Route("api/admin/catalog")]
 [Tags("Catalog")]
 public class CatalogController(CatalogService service) : ControllerBase
