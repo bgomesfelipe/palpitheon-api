@@ -6,7 +6,7 @@ using Palpitheon.Api.Domain;
 namespace Palpitheon.Api.Infrastructure;
 
 public class AppDbContext(DbContextOptions<AppDbContext> options)
-    : IdentityDbContext<User, IdentityRole<Guid>, Guid>(options)
+    : IdentityDbContext<User, IdentityRole<Guid>, Guid>(options), IDataProtectionKeyContext
 {
     public DbSet<Category> Categories => Set<Category>();
     public DbSet<Nominee> Nominees => Set<Nominee>();

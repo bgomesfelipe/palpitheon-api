@@ -1,4 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Palpitheon.Api.Domain;
@@ -19,6 +21,20 @@ builder.Services.AddProblemDetails();
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("Default"))
            .UseSnakeCaseNamingConvention());
+
+builder.Services.AddDataProtection()
+    .SetApplicationName("Palpitheon")
+    .PersistKeysToDbContext<AppDbContext>();
+
+// Em produção o Caddy termina o HTTPS e repassa para a API em HTTP. Os headers
+// X-Forwarded-* fazem a API enxergar o esquema original (e marcar o cookie como Secure).
+// A API só é acessível pela rede interna do Docker, então dá para confiar no proxy sem fixar IP.
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    options.KnownIPNetworks.Clear();
+    options.KnownProxies.Clear();
+});
 
 // Identity com autenticação por cookie. Os endpoints de auth são todos próprios
 // (Features/Auth/AuthController).
@@ -76,6 +92,7 @@ using (var scope = app.Services.CreateScope())
 
 await app.SeedAdminAsync();
 
+app.UseForwardedHeaders(); // precisa vir antes de qualquer middleware que leia o esquema/IP
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 
@@ -88,7 +105,7 @@ if (app.Environment.IsDevelopment())
     });
 }
 
-app.UseHttpsRedirection();
+// Sem UseHttpsRedirection: em produção o Caddy redireciona HTTP → HTTPS.
 
 app.UseAuthentication();
 app.UseAuthorization();
