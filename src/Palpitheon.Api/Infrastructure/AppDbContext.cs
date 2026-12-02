@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -12,6 +13,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<Nomination> Nominations => Set<Nomination>();
     public DbSet<UserPick> UserPicks => Set<UserPick>();
     public DbSet<PoolSettings> PoolSettings => Set<PoolSettings>();
+    public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
 
 
     protected override void OnModelCreating(ModelBuilder builder)
