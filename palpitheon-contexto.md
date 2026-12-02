@@ -363,9 +363,11 @@ dotnet user-secrets set "Admin:Email" "admin@exemplo.com" --project src/Palpithe
 dotnet user-secrets set "Admin:Password" "<senha>" --project src/Palpitheon.Api
 ```
 
+- [x] Ranking: `GET /api/ranking` → `RankingResponse(DecidedCategories, Entries)`, cada entrada `RankingEntryResponse(Position, UserId, UserName, Hits)`. Acertos por subquery (`u.Picks.Count(p => p.Nomination.IsWinner)`), `DENSE_RANK` calculado em memória (desempate visual por username). Todos os usuários aparecem, inclusive o admin
+
 ### Próximo
 
-- [ ] Ranking (API) com `DENSE_RANK`
+- [ ] Deploy da API (VPS, Dockerfile, Caddy)
 
 ### Cronograma (refeito em 01/12, cerca de 2h por dia útil e 5h por dia de fim de semana)
 

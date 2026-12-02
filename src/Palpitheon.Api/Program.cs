@@ -6,6 +6,7 @@ using Palpitheon.Api.Features.Catalog;
 using Palpitheon.Api.Features.Categories;
 using Palpitheon.Api.Features.Nominations;
 using Palpitheon.Api.Features.Picks;
+using Palpitheon.Api.Features.Ranking;
 using Palpitheon.Api.Features.Voting;
 using Palpitheon.Api.Infrastructure;
 
@@ -63,6 +64,7 @@ builder.Services.AddScoped<CatalogService>();
 builder.Services.AddScoped<VotingService>();
 builder.Services.AddScoped<NominationsService>();
 builder.Services.AddScoped<PicksService>();
+builder.Services.AddScoped<RankingService>();
 
 var app = builder.Build();
 
