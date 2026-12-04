@@ -11,6 +11,7 @@ public class RankingService(AppDbContext db)
         // O Count vira subquery correlacionada: quem não palpitou aparece com 0.
         var rows = await db.Users
             .AsNoTracking()
+            .Where(u => u.DeletedAt == null)
             .Select(u => new
             {
                 u.Id,

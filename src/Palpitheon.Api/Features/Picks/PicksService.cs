@@ -11,7 +11,7 @@ public class PicksService(AppDbContext db, VotingService voting)
     public async Task<Result<PicksPageResponse>> GetPageAsync(Guid userId, CancellationToken ct)
     {
         var userName = await db.Users
-            .Where(u => u.Id == userId)
+            .Where(u => u.Id == userId && u.DeletedAt == null)
             .Select(u => u.UserName)
             .SingleOrDefaultAsync(ct);
         if (userName is null)

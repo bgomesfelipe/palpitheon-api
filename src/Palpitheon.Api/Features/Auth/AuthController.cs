@@ -43,7 +43,8 @@ public class AuthController(UserManager<User> userManager, SignInManager<User> s
             ? await userManager.FindByEmailAsync(login) ?? await userManager.FindByNameAsync(login)
             : await userManager.FindByNameAsync(login);
 
-        if (user is null)
+        // Usuário removido responde igual a credencial errada (não revela que a conta existe).
+        if (user is null || user.DeletedAt is not null)
             return InvalidCredentials();
 
         var result = await signInManager.PasswordSignInAsync(user, request.Password, isPersistent: true, lockoutOnFailure: true);
@@ -73,7 +74,7 @@ public class AuthController(UserManager<User> userManager, SignInManager<User> s
     public async Task<IActionResult> Me()
     {
         var user = await userManager.GetUserAsync(User);
-        return user is null ? Unauthorized() : Ok(ToResponse(user));
+        return user is null || user.DeletedAt is not null ? Unauthorized() : Ok(ToResponse(user));
     }
 
     /// <summary>Troca a senha do usuário logado, exigindo a senha atual.</summary>
@@ -85,7 +86,7 @@ public class AuthController(UserManager<User> userManager, SignInManager<User> s
     public async Task<IActionResult> ChangePassword(ChangePasswordRequest request)
     {
         var user = await userManager.GetUserAsync(User);
-        if (user is null)
+        if (user is null || user.DeletedAt is not null)
             return Unauthorized();
 
         var result = await userManager.ChangePasswordAsync(user, request.CurrentPassword, request.NewPassword);

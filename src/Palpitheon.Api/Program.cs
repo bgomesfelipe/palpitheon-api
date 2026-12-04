@@ -9,6 +9,7 @@ using Palpitheon.Api.Features.Categories;
 using Palpitheon.Api.Features.Nominations;
 using Palpitheon.Api.Features.Picks;
 using Palpitheon.Api.Features.Ranking;
+using Palpitheon.Api.Features.Users;
 using Palpitheon.Api.Features.Voting;
 using Palpitheon.Api.Infrastructure;
 
@@ -47,7 +48,13 @@ builder.Services.AddIdentity<User, IdentityRole<Guid>>(options =>
         options.Password.RequireLowercase = false;
         options.Password.RequireDigit = false;
     })
-    .AddEntityFrameworkStores<AppDbContext>();
+    .AddEntityFrameworkStores<AppDbContext>()
+    .AddDefaultTokenProviders(); // token de reset de senha (admin hoje; RF03 no futuro)
+
+// Remover usuário, mudar role ou resetar senha troca o security stamp. Validar o cookie
+// a cada minuto (o padrão é 30) faz a mudança valer rápido na sessão já aberta.
+builder.Services.Configure<SecurityStampValidatorOptions>(options =>
+    options.ValidationInterval = TimeSpan.FromMinutes(1));
 
 builder.Services.ConfigureApplicationCookie(options =>
 {
@@ -81,6 +88,7 @@ builder.Services.AddScoped<VotingService>();
 builder.Services.AddScoped<NominationsService>();
 builder.Services.AddScoped<PicksService>();
 builder.Services.AddScoped<RankingService>();
+builder.Services.AddScoped<UsersService>();
 
 var app = builder.Build();
 

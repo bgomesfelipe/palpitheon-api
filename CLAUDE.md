@@ -365,6 +365,8 @@ dotnet user-secrets set "Admin:Password" "<senha>" --project src/Palpitheon.Api
 
 - [x] Ranking: `GET /api/ranking` → `RankingResponse(DecidedCategories, Entries)`, cada entrada `RankingEntryResponse(Position, UserId, UserName, Hits)`. Acertos por subquery (`u.Picks.Count(p => p.Nomination.IsWinner)`), `DENSE_RANK` calculado em memória (desempate visual por username). Todos os usuários aparecem, inclusive o admin
 
+- [x] Gestão de usuários (04/12), em `Features/Users` sob `/api/admin/users`: `GET` (`?includeDeleted=true`), `DELETE /{id}` (soft delete via `users.deleted_at`; some do ranking, `GET /api/picks/{id}` → 404, signin → 401; palpites ficam), `POST /{id}/restore`, `PUT|DELETE /{id}/admin` (promover/rebaixar), `PUT /{id}/password` (reset sem senha atual; também destrava lockout). 409 ao remover a si mesmo ou tirar o próprio admin. Essas ações trocam o security stamp e o cookie é revalidado a cada 1 min. Sem global query filter em `User` (quebraria a checagem de username único do Identity). O admin semeado volta a ser admin a cada subida (`AdminSeeder`)
+
 ### Próximo
 
 - [ ] Deploy da API (VPS, Dockerfile, Caddy)
