@@ -96,7 +96,9 @@ app.UseForwardedHeaders(); // precisa vir antes de qualquer middleware que leia 
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 
-if (app.Environment.IsDevelopment())
+// Em produção o Swagger só liga com Swagger:Enabled=true. Lá a API não é exposta
+// diretamente (o Caddy só repassa /api/*): o acesso é por túnel SSH até 127.0.0.1:8080 da VPS.
+if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("Swagger:Enabled"))
 {
     app.MapOpenApi().AllowAnonymous(); // senão a fallback policy bloqueia o documento do Swagger
     app.UseSwaggerUI(options =>

@@ -1,6 +1,6 @@
 # Produção (VPS). Os valores ${...} vêm do arquivo .env, que fica só na VPS.
-# Só o Caddy publica portas: o Docker ignora o ufw, então db e api ficam
-# apenas na rede interna do compose.
+# Só o Caddy publica portas para a internet: o Docker ignora o ufw, então o db fica
+# apenas na rede interna e a api só no 127.0.0.1 da VPS (para o túnel do Swagger).
 services:
   db:
     image: postgres:18
@@ -24,7 +24,12 @@ services:
     depends_on:
       db:
         condition: service_healthy   # a API aplica as migrations na subida
+    # Só no localhost da VPS (fora do alcance da internet, mesmo com o Docker ignorando o ufw).
+    # Acesso ao Swagger: ssh -L 8080:localhost:8080 <usuario>@palpitheon.tech
+    ports:
+      - "127.0.0.1:8080:8080"
     environment:
+      Swagger__Enabled: "true"
       ConnectionStrings__Default: "Host=db;Port=5432;Database=palpitheon;Username=palpitheon;Password=${POSTGRES_PASSWORD}"
       Admin__UserName: ${ADMIN_USERNAME:?defina ADMIN_USERNAME no .env}
       Admin__Email: ${ADMIN_EMAIL:?defina ADMIN_EMAIL no .env}
