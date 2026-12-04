@@ -1,0 +1,17 @@
+# O Caddy emite e renova o certificado HTTPS do domínio sozinho, redireciona
+# HTTP → HTTPS e manda X-Forwarded-Proto/For para a API.
+{$DOMAIN} {
+	encode zstd gzip
+
+	handle /api/* {
+		reverse_proxy api:8080
+	}
+
+	# O build do Vue entra aqui no deploy do front (dia 09):
+	#   root * /srv/web
+	#   try_files {path} /index.html
+	#   file_server
+	handle {
+		respond "Palpitheon: o front chega em breve." 200
+	}
+}

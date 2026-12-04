@@ -1,0 +1,51 @@
+# Produção (VPS). Os valores ${...} vêm do arquivo .env, que fica só na VPS.
+# Só o Caddy publica portas: o Docker ignora o ufw, então db e api ficam
+# apenas na rede interna do compose.
+services:
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: palpitheon
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}
+      POSTGRES_DB: palpitheon
+    volumes:
+      - pgdata:/var/lib/postgresql   # no Postgres 18 o volume é aqui, não em .../data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U palpitheon -d palpitheon"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: .
+    image: palpitheon-api
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy   # a API aplica as migrations na subida
+    environment:
+      ConnectionStrings__Default: "Host=db;Port=5432;Database=palpitheon;Username=palpitheon;Password=${POSTGRES_PASSWORD}"
+      Admin__UserName: ${ADMIN_USERNAME:?defina ADMIN_USERNAME no .env}
+      Admin__Email: ${ADMIN_EMAIL:?defina ADMIN_EMAIL no .env}
+      Admin__Password: ${ADMIN_PASSWORD:?defina ADMIN_PASSWORD no .env}
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:?defina DOMAIN no .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data       # certificados HTTPS: não apague este volume
+      - caddy_config:/config
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:
