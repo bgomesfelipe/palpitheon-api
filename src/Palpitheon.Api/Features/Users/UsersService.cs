@@ -111,6 +111,24 @@ public class UsersService(AppDbContext db, UserManager<User> userManager)
         return Result<IdentityResult>.Ok(result);
     }
 
+    /// <summary>
+    /// Troca o username. O UpdateAsync roda o UserValidator (duplicado, caracteres) e atualiza o
+    /// nome normalizado. Não usa SetUserNameAsync para não trocar o stamp e derrubar a sessão do usuário.
+    /// </summary>
+    public async Task<Result<IdentityResult>> ChangeUserNameAsync(Guid id, string userName)
+    {
+        var user = await FindActiveAsync(id);
+        if (user is null)
+            return Result<IdentityResult>.NotFound($"Usuário {id} não encontrado.");
+
+        userName = userName.Trim();
+        if (user.UserName == userName)
+            return Result<IdentityResult>.Ok(IdentityResult.Success);
+
+        user.UserName = userName;
+        return Result<IdentityResult>.Ok(await userManager.UpdateAsync(user));
+    }
+
     private async Task<User?> FindActiveAsync(Guid id)
     {
         var user = await userManager.FindByIdAsync(id.ToString());

@@ -57,6 +57,23 @@ public class UsersController(UsersService service, UserManager<User> userManager
     public async Task<IActionResult> ResetPassword(Guid id, ResetPasswordRequest request)
     {
         var result = await service.ResetPasswordAsync(id, request.NewPassword);
+        return ToResponse(result);
+    }
+
+    /// <summary>Troca o username do usuário. A sessão dele continua valendo; o próximo login já usa o nome novo.</summary>
+    [HttpPut("{id:guid}/username")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> ChangeUserName(Guid id, ChangeUserNameRequest request)
+    {
+        var result = await service.ChangeUserNameAsync(id, request.UserName);
+        return ToResponse(result);
+    }
+
+    /// <summary>204 quando deu certo; 404 do Result ou 400 com os erros do Identity.</summary>
+    private IActionResult ToResponse(Result<IdentityResult> result)
+    {
         if (result.Status != ResultStatus.Ok)
             return this.ToProblem(result);
 
