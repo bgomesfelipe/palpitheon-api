@@ -32,7 +32,6 @@ services:
       Swagger__Enabled: "true"
       ConnectionStrings__Default: "Host=db;Port=5432;Database=palpitheon;Username=palpitheon;Password=${POSTGRES_PASSWORD}"
       Admin__UserName: ${ADMIN_USERNAME:?defina ADMIN_USERNAME no .env}
-      Admin__Email: ${ADMIN_EMAIL:?defina ADMIN_EMAIL no .env}
       Admin__Password: ${ADMIN_PASSWORD:?defina ADMIN_PASSWORD no .env}
 
   caddy:

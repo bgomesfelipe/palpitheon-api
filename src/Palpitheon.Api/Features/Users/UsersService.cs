@@ -20,7 +20,6 @@ public class UsersService(AppDbContext db, UserManager<User> userManager)
             {
                 u.Id,
                 u.UserName,
-                u.Email,
                 IsAdmin = db.UserRoles.Any(ur => ur.UserId == u.Id && adminRoleId.Contains(ur.RoleId)),
                 u.DeletedAt
             })
@@ -28,7 +27,7 @@ public class UsersService(AppDbContext db, UserManager<User> userManager)
 
         return users
             .OrderBy(u => u.UserName, StringComparer.OrdinalIgnoreCase)
-            .Select(u => new AdminUserResponse(u.Id, u.UserName!, u.Email!, u.IsAdmin, u.DeletedAt))
+            .Select(u => new AdminUserResponse(u.Id, u.UserName!, u.IsAdmin, u.DeletedAt))
             .ToList();
     }
 

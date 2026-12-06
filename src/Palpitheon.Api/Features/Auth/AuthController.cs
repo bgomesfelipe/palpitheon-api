@@ -11,14 +11,14 @@ namespace Palpitheon.Api.Features.Auth;
 [Tags("Auth")]
 public class AuthController(UserManager<User> userManager, SignInManager<User> signInManager) : ControllerBase
 {
-    /// <summary>Cria a conta com e-mail, username e senha (RF01) e já deixa o usuário logado.</summary>
+    /// <summary>Cria a conta com username e senha (RF01) e já deixa o usuário logado.</summary>
     [AllowAnonymous]
     [HttpPost("signup")]
     [ProducesResponseType<CurrentUserResponse>(StatusCodes.Status201Created)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> SignUp(SignUpRequest request)
     {
-        var user = new User { UserName = request.UserName.Trim(), Email = request.Email.Trim() };
+        var user = new User { UserName = request.UserName.Trim() };
         var result = await userManager.CreateAsync(user, request.Password);
         if (!result.Succeeded)
         {
@@ -31,17 +31,14 @@ public class AuthController(UserManager<User> userManager, SignInManager<User> s
         return CreatedAtAction(nameof(Me), ToResponse(user));
     }
 
-    /// <summary>Login por e-mail ou username (RF02). Responde com o cookie de autenticação.</summary>
+    /// <summary>Login por username (RF02). Responde com o cookie de autenticação.</summary>
     [AllowAnonymous]
     [HttpPost("signin")]
     [ProducesResponseType<CurrentUserResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> SignIn(SignInRequest request)
     {
-        var login = request.Login.Trim();
-        var user = login.Contains('@')
-            ? await userManager.FindByEmailAsync(login) ?? await userManager.FindByNameAsync(login)
-            : await userManager.FindByNameAsync(login);
+        var user = await userManager.FindByNameAsync(request.UserName.Trim());
 
         // Usuário removido responde igual a credencial errada (não revela que a conta existe).
         if (user is null || user.DeletedAt is not null)
@@ -103,7 +100,7 @@ public class AuthController(UserManager<User> userManager, SignInManager<User> s
     }
 
     private ObjectResult InvalidCredentials() =>
-        Problem(statusCode: StatusCodes.Status401Unauthorized, detail: "Login ou senha inválidos.");
+        Problem(statusCode: StatusCodes.Status401Unauthorized, detail: "Username ou senha inválidos.");
 
-    private static CurrentUserResponse ToResponse(User user) => new(user.Id, user.UserName!, user.Email!);
+    private static CurrentUserResponse ToResponse(User user) => new(user.Id, user.UserName!);
 }

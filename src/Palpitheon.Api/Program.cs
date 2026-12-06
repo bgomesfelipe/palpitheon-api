@@ -41,7 +41,7 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
 // (Features/Auth/AuthController).
 builder.Services.AddIdentity<User, IdentityRole<Guid>>(options =>
     {
-        options.User.RequireUniqueEmail = true; // RN09 (o username já é único por padrão)
+        // RN09: o usuário não tem e-mail; o username já é único por padrão no Identity.
         options.Password.RequiredLength = 8;
         options.Password.RequireNonAlphanumeric = false;
         options.Password.RequireUppercase = false;

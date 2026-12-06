@@ -45,9 +45,9 @@ Bolão de palpites do **The Game Awards** entre amigos. Hoje o bolão é feito n
 ### Funcionais
 
 **Autenticação**
-- **RF01:** cadastro com e-mail, username e senha
+- **RF01:** cadastro com username e senha (sem e-mail, decidido em 06/12)
 - **RF02:** login e logout; sem login, nenhuma página fica acessível
-- **RF03:** recuperação de senha por e-mail *(se der tempo; até lá o admin reseta na mão)*
+- **RF03:** ~~recuperação de senha por e-mail~~ descartado (o usuário não tem e-mail): o admin reseta a senha
 
 **Meus Palpites**
 - **RF04:** listar as categorias em cards (nome da categoria + indicado escolhido com foto e nome, ou "Escolha um indicado")
@@ -77,7 +77,7 @@ Bolão de palpites do **The Game Awards** entre amigos. Hoje o bolão é feito n
 - **RN06:** vencedores só podem ser marcados, trocados ou removidos com a votação fechada
 - **RN07:** cada acerto vale 1 ponto
 - **RN08:** pontuações iguais dividem a posição, e a seguinte não pula (1º, 1º, 2º — `DENSE_RANK`)
-- **RN09:** username e e-mail são únicos
+- **RN09:** username é único
 
 ### Não funcionais
 
@@ -111,7 +111,7 @@ Nomes em inglês e snake_case. As tabelas do Identity foram renomeadas (`users`,
 Table users {            // IdentityUser<Guid>
   id uuid [pk]
   user_name varchar(256) [not null, unique]
-  email varchar(256) [not null, unique]
+  // email, normalized_email e email_confirmed existem (Identity), mas ficam sempre NULL: sem uso
   password_hash text [not null]
 }
 
@@ -235,9 +235,9 @@ builder.Services.AddIdentity<User, IdentityRole<Guid>>(...)
 ```
 
 - **Cookie** em vez de token: o Caddy serve front e API no mesmo domínio (em dev, o proxy do Vite faz isso). Cookie `HttpOnly` (`palpitheon.auth`), sem armazenar token no front. 401/403 em vez de redirecionar.
-- Endpoints, todos em `AuthController`: `POST /api/auth/signup`, `/signin` (e-mail ou username), `/logout`, `/change-password` e `GET /api/auth/me`.
+- Endpoints, todos em `AuthController`: `POST /api/auth/signup`, `/signin` (username), `/logout`, `/change-password` e `GET /api/auth/me`.
 - **`MapIdentityApi` foi removido (01/12):** com cookie e sem envio de e-mail, nenhum endpoint pronto era útil (`/register` usava o e-mail como username; `/refresh` é para bearer; confirmação e reset de senha dependem de e-mail).
-- Sem confirmação de e-mail. Recuperação de senha (RF03) exige implementar o envio de e-mail (fica em "se der tempo"); até lá o admin reseta na mão.
+- **Usuário sem e-mail (06/12):** cadastro e login só com username. As colunas de e-mail do Identity continuam no banco, sempre NULL (sem migration). Senha esquecida: o admin reseta (`PUT /api/admin/users/{id}/password`).
 - JWT na mão ficou descartado (seria token de 7 dias + chave em variável de ambiente).
 
 ### Consulta de palpites (planejada)
@@ -352,14 +352,13 @@ dotnet ef database update --project src/Palpitheon.Api
 - [x] Categorias: CRUD e GET com indicados; `Result` + `AddProblemDetails` (01/12)
 - [x] Importação do catálogo, idempotente (`POST /api/admin/catalog/import`)
 - [x] Definir/trocar/remover vencedor (`PUT|DELETE /api/admin/categories/{id}/winner`) · abrir/fechar votação (`GET /api/voting`, `PUT /api/admin/voting`)
-- [x] Cadastro e login com Identity + cookie: `POST /api/auth/signup`, `/signin` (e-mail ou username), `/logout`, `/change-password`, `GET /api/auth/me` (sem `MapIdentityApi`). Senha mínima de 8 caracteres, sem outras exigências.
+- [x] Cadastro e login com Identity + cookie: `POST /api/auth/signup`, `/signin` (username), `/logout`, `/change-password`, `GET /api/auth/me` (sem `MapIdentityApi`). Senha mínima de 8 caracteres, sem outras exigências.
 
-- [x] Role Admin, seed e proteção: fallback policy exige login em tudo (RF02); `[AllowAnonymous]` só em signup/signin/logout e no `/openapi`; `[Authorize(Roles = Roles.Admin)]` nos endpoints `/api/admin/*`. Admin criado na subida (`Infrastructure/AdminSeeder.cs`) a partir de `Admin:UserName`, `Admin:Email` e `Admin:Password` (user-secrets em dev, `Admin__*` em produção); idempotente, nunca sobrescreve a senha
+- [x] Role Admin, seed e proteção: fallback policy exige login em tudo (RF02); `[AllowAnonymous]` só em signup/signin/logout e no `/openapi`; `[Authorize(Roles = Roles.Admin)]` nos endpoints `/api/admin/*`. Admin criado na subida (`Infrastructure/AdminSeeder.cs`) a partir de `Admin:UserName` e `Admin:Password` (user-secrets em dev, `Admin__*` em produção); idempotente, nunca sobrescreve a senha
 - [x] Palpites: `PUT /api/picks/{categoryId}` (upsert com `ON CONFLICT`; 409 com votação fechada; 404 se o indicado não é da categoria), `GET /api/picks/me` e `GET /api/picks/{userId}` (403 com votação aberta). `IsHit = false` também quando não palpitou; o front distingue por `Pick == null`
 
 ```bash
 dotnet user-secrets set "Admin:UserName" "admin" --project src/Palpitheon.Api
-dotnet user-secrets set "Admin:Email" "admin@exemplo.com" --project src/Palpitheon.Api
 dotnet user-secrets set "Admin:Password" "<senha>" --project src/Palpitheon.Api
 ```
 
@@ -399,7 +398,6 @@ Por que nessa ordem:
 - Tutorial completo do Vue (ler só o guia *Essentials* durante o setup)
 - Telas de admin (o admin usa o Swagger)
 - Tempo real com SignalR (o ranking usa polling de 30 s)
-- Recuperação de senha por e-mail (o admin reseta na mão)
 - Visual Dark Souls dos cards
 
 ### Pendências técnicas
