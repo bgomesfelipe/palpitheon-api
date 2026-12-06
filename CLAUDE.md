@@ -243,7 +243,7 @@ builder.Services.AddIdentity<User, IdentityRole<Guid>>(...)
 
 ### Consulta de palpites (planejada)
 
-- `GET /api/picks/me` e `GET /api/picks/{userId}`. Para outro usuário com a votação aberta, responder 403 (RN04).
+- `GET /api/picks/me` e `GET /api/picks/{userName}`. Para outro usuário com a votação aberta, responder 403 (RN04).
 - Resposta: `PicksPageResponse(UserId, UserName, Hits, DecidedCategories, Cards)`; cada card é `PickCardResponse(CategoryId, CategoryName, Pick?, WinnerNomineeId?, IsHit?)`. `IsHit = null` significa sem vencedor ainda.
 - **Uma única query**: projetar com `.Select` para tipos anônimos, montar os `record`s depois do `ToListAsync()` e calcular o contador em memória (cerca de 30 itens). Evitar N+1.
 - Em SQL, o filtro do usuário fica no **`ON`** do `LEFT JOIN`, não no `WHERE`; senão as categorias sem palpite somem.
@@ -356,7 +356,7 @@ dotnet ef database update --project src/Palpitheon.Api
 - [x] Cadastro e login com Identity + cookie: `POST /api/auth/signup`, `/signin` (username), `/logout`, `/change-password`, `GET /api/auth/me` (sem `MapIdentityApi`). Senha mínima de 8 caracteres, sem outras exigências.
 
 - [x] Role Admin, seed e proteção: fallback policy exige login em tudo (RF02); `[AllowAnonymous]` só em signup/signin/logout e no `/openapi`; `[Authorize(Roles = Roles.Admin)]` nos endpoints `/api/admin/*`. Admin criado na subida (`Infrastructure/AdminSeeder.cs`) a partir de `Admin:UserName` e `Admin:Password` (user-secrets em dev, `Admin__*` em produção); idempotente, nunca sobrescreve a senha
-- [x] Palpites: `PUT /api/picks/{categoryId}` (upsert com `ON CONFLICT`; 409 com votação fechada; 404 se o indicado não é da categoria), `GET /api/picks/me` e `GET /api/picks/{userId}` (403 com votação aberta). `IsHit = false` também quando não palpitou; o front distingue por `Pick == null`
+- [x] Palpites: `PUT /api/picks/{categoryId}` (upsert com `ON CONFLICT`; 409 com votação fechada; 404 se o indicado não é da categoria), `GET /api/picks/me` e `GET /api/picks/{userName}` (403 com votação aberta). `IsHit = false` também quando não palpitou; o front distingue por `Pick == null`
 
 ```bash
 dotnet user-secrets set "Admin:UserName" "admin" --project src/Palpitheon.Api
@@ -365,7 +365,7 @@ dotnet user-secrets set "Admin:Password" "<senha>" --project src/Palpitheon.Api
 
 - [x] Ranking: `GET /api/ranking` → `RankingResponse(DecidedCategories, Entries)`, cada entrada `RankingEntryResponse(Position, UserId, UserName, Hits)`. Acertos por subquery (`u.Picks.Count(p => p.Nomination.IsWinner)`), `DENSE_RANK` calculado em memória (desempate visual por username). Todos os usuários aparecem, inclusive o admin
 
-- [x] Gestão de usuários (04/12), em `Features/Users` sob `/api/admin/users`: `GET` (`?includeDeleted=true`), `DELETE /{id}` (soft delete via `users.deleted_at`; some do ranking, `GET /api/picks/{id}` → 404, signin → 401; palpites ficam), `POST /{id}/restore`, `PUT|DELETE /{id}/admin` (promover/rebaixar), `PUT /{id}/password` (reset sem senha atual; também destrava lockout), `PUT /{id}/username` (só o admin troca; não derruba a sessão do usuário). 409 ao remover a si mesmo ou tirar o próprio admin. Essas ações trocam o security stamp e o cookie é revalidado a cada 1 min. Sem global query filter em `User` (quebraria a checagem de username único do Identity). O admin semeado volta a ser admin a cada subida (`AdminSeeder`)
+- [x] Gestão de usuários (04/12), em `Features/Users` sob `/api/admin/users`: `GET` (`?includeDeleted=true`), `DELETE /{id}` (soft delete via `users.deleted_at`; some do ranking, `GET /api/picks/{userName}` → 404, signin → 401; palpites ficam), `POST /{id}/restore`, `PUT|DELETE /{id}/admin` (promover/rebaixar), `PUT /{id}/password` (reset sem senha atual; também destrava lockout), `PUT /{id}/username` (só o admin troca; não derruba a sessão do usuário). 409 ao remover a si mesmo ou tirar o próprio admin. Essas ações trocam o security stamp e o cookie é revalidado a cada 1 min. Sem global query filter em `User` (quebraria a checagem de username único do Identity). O admin semeado volta a ser admin a cada subida (`AdminSeeder`)
 
 ### Próximo
 

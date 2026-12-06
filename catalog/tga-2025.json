@@ -1,0 +1,64 @@
+[
+  {
+    "category": "Jogo do Ano",
+    "description": "Para o jogo que entrega a melhor experiência geral em todos os campos criativos e técnicos.",
+    "displayOrder": 1,
+    "nominees": [
+      { "name": "Clair Obscur: Expedition 33", "description": "Sandfall Interactive / Kepler Interactive", "imageUrl": "https://palpitheon.tech/img/clair-obscur-expedition-33.webp" },
+      { "name": "Death Stranding 2: On the Beach", "description": "Kojima Productions / Sony Interactive Entertainment", "imageUrl": "https://palpitheon.tech/img/death-stranding-2-on-the-beach.webp" },
+      { "name": "Donkey Kong Bananza", "description": "Nintendo EPD / Nintendo", "imageUrl": "https://palpitheon.tech/img/donkey-kong-bananza.webp" },
+      { "name": "Hades II", "description": "Supergiant Games", "imageUrl": "https://palpitheon.tech/img/hades-ii.webp" },
+      { "name": "Hollow Knight: Silksong", "description": "Team Cherry", "imageUrl": "https://palpitheon.tech/img/hollow-knight-silksong.webp" },
+      { "name": "Kingdom Come: Deliverance II", "description": "Warhorse Studios / Deep Silver", "imageUrl": "https://palpitheon.tech/img/kingdom-come-deliverance-ii.webp" }
+    ]
+  },
+  {
+    "category": "Melhor Direção de Jogo",
+    "description": "Para a visão criativa e a direção mais marcantes, que unem todos os aspectos do jogo.",
+    "displayOrder": 2,
+    "nominees": [
+      { "name": "Clair Obscur: Expedition 33", "description": "Sandfall Interactive / Kepler Interactive", "imageUrl": "https://palpitheon.tech/img/clair-obscur-expedition-33.webp" },
+      { "name": "Death Stranding 2: On the Beach", "description": "Kojima Productions / Sony Interactive Entertainment", "imageUrl": "https://palpitheon.tech/img/death-stranding-2-on-the-beach.webp" },
+      { "name": "Ghost of Yōtei", "description": "Sucker Punch Productions / Sony Interactive Entertainment", "imageUrl": "https://palpitheon.tech/img/ghost-of-yotei.webp" },
+      { "name": "Hades II", "description": "Supergiant Games", "imageUrl": "https://palpitheon.tech/img/hades-ii.webp" },
+      { "name": "Split Fiction", "description": "Hazelight Studios / Electronic Arts", "imageUrl": "https://palpitheon.tech/img/split-fiction.webp" }
+    ]
+  },
+  {
+    "category": "Melhor Narrativa",
+    "description": "Para a história mais marcante, com roteiro, personagens e enredo de destaque.",
+    "displayOrder": 3,
+    "nominees": [
+      { "name": "Clair Obscur: Expedition 33", "description": "Sandfall Interactive / Kepler Interactive", "imageUrl": "https://palpitheon.tech/img/clair-obscur-expedition-33.webp" },
+      { "name": "Death Stranding 2: On the Beach", "description": "Kojima Productions / Sony Interactive Entertainment", "imageUrl": "https://palpitheon.tech/img/death-stranding-2-on-the-beach.webp" },
+      { "name": "Ghost of Yōtei", "description": "Sucker Punch Productions / Sony Interactive Entertainment", "imageUrl": "https://palpitheon.tech/img/ghost-of-yotei.webp" },
+      { "name": "Kingdom Come: Deliverance II", "description": "Warhorse Studios / Deep Silver", "imageUrl": "https://palpitheon.tech/img/kingdom-come-deliverance-ii.webp" },
+      { "name": "Silent Hill f", "description": "NeoBards Entertainment / Konami", "imageUrl": "https://palpitheon.tech/img/silent-hill-f.webp" }
+    ]
+  },
+  {
+    "category": "Melhor Direção de Arte",
+    "description": "Para a criatividade e a excelência técnica na direção artística e visual.",
+    "displayOrder": 4,
+    "nominees": [
+      { "name": "Clair Obscur: Expedition 33", "description": "Sandfall Interactive / Kepler Interactive", "imageUrl": "https://palpitheon.tech/img/clair-obscur-expedition-33.webp" },
+      { "name": "Death Stranding 2: On the Beach", "description": "Kojima Productions / Sony Interactive Entertainment", "imageUrl": "https://palpitheon.tech/img/death-stranding-2-on-the-beach.webp" },
+      { "name": "Ghost of Yōtei", "description": "Sucker Punch Productions / Sony Interactive Entertainment", "imageUrl": "https://palpitheon.tech/img/ghost-of-yotei.webp" },
+      { "name": "Hades II", "description": "Supergiant Games", "imageUrl": "https://palpitheon.tech/img/hades-ii.webp" },
+      { "name": "Hollow Knight: Silksong", "description": "Team Cherry", "imageUrl": "https://palpitheon.tech/img/hollow-knight-silksong.webp" }
+    ]
+  },
+  {
+    "category": "Melhor Atuação",
+    "description": "Para a interpretação de destaque de um ator ou atriz, por voz e captura de movimento.",
+    "displayOrder": 5,
+    "nominees": [
+      { "name": "Ben Starr", "description": "Verso, em Clair Obscur: Expedition 33", "imageUrl": "https://palpitheon.tech/img/ben-starr.webp" },
+      { "name": "Charlie Cox", "description": "Gustave, em Clair Obscur: Expedition 33", "imageUrl": "https://palpitheon.tech/img/charlie-cox.webp" },
+      { "name": "Erika Ishii", "description": "Atsu, em Ghost of Yōtei", "imageUrl": "https://palpitheon.tech/img/erika-ishii.webp" },
+      { "name": "Jennifer English", "description": "Maelle, em Clair Obscur: Expedition 33", "imageUrl": "https://palpitheon.tech/img/jennifer-english.webp" },
+      { "name": "Konatsu Kato", "description": "Hinako Shimizu, em Silent Hill f", "imageUrl": "https://palpitheon.tech/img/konatsu-kato.webp" },
+      { "name": "Troy Baker", "description": "Indiana Jones, em Indiana Jones and the Great Circle", "imageUrl": "https://palpitheon.tech/img/troy-baker.webp" }
+    ]
+  }
+]

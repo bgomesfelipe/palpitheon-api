@@ -18,12 +18,12 @@ public class PicksController(PicksService service, UserManager<User> userManager
         this.ToOk(await service.GetPageAsync(CurrentUserId, ct));
 
     /// <summary>Palpites de outro usuário (somente leitura). Com a votação aberta, responde 403.</summary>
-    [HttpGet("{userId:guid}")]
+    [HttpGet("{userName}")]
     [ProducesResponseType<PicksPageResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> GetByUser(Guid userId, CancellationToken ct) =>
-        this.ToOk(await service.GetOtherUserPageAsync(userId, CurrentUserId, ct));
+    public async Task<IActionResult> GetByUser(string userName, CancellationToken ct) =>
+        this.ToOk(await service.GetOtherUserPageAsync(userName, CurrentUserId, ct));
 
     /// <summary>Registra ou troca o palpite na categoria. Exige a votação aberta.</summary>
     [HttpPut("{categoryId:int}")]

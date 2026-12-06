@@ -55,7 +55,21 @@ public class PicksService(AppDbContext db, VotingService voting)
     }
 
     /// <summary>Palpites de outro usuário: só com a votação fechada (RF12, RN04).</summary>
-    public async Task<Result<PicksPageResponse>> GetOtherUserPageAsync(Guid targetId, Guid currentUserId, CancellationToken ct)
+    public async Task<Result<PicksPageResponse>> GetOtherUserPageAsync(string userName, Guid currentUserId, CancellationToken ct)
+    {
+        // Mesma normalização do Identity (UpperInvariantLookupNormalizer), que usa o índice único.
+        var normalized = userName.Trim().ToUpperInvariant();
+        var targetId = await db.Users
+            .Where(u => u.NormalizedUserName == normalized && u.DeletedAt == null)
+            .Select(u => (Guid?)u.Id)
+            .SingleOrDefaultAsync(ct);
+        if (targetId is null)
+            return Result<PicksPageResponse>.NotFound($"Usuário '{userName}' não encontrado.");
+
+        return await GetOtherUserPageAsync(targetId.Value, currentUserId, ct);
+    }
+
+    private async Task<Result<PicksPageResponse>> GetOtherUserPageAsync(Guid targetId, Guid currentUserId, CancellationToken ct)
     {
         if (targetId != currentUserId && await voting.IsOpenAsync(ct))
             return Result<PicksPageResponse>.Forbidden(
