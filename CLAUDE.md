@@ -118,6 +118,7 @@ Table users {            // IdentityUser<Guid>
 Table categories {
   id int [pk, increment]
   name varchar(100) [not null, unique]
+  description varchar(300)              // ex.: critério oficial do TGA
   display_order int [not null]
 }
 
@@ -225,7 +226,7 @@ Rotas planejadas para indicações:
 | Buscar indicados | `GET /api/admin/nominees?search=gta` |
 | Editar indicado | `PUT /api/admin/nominees/{id}` (vale em todas as categorias) |
 
-**Importação (recomendada para o dia 05/12):** `POST /api/admin/catalog/import` com um JSON agrupado por categoria (`[{ category, displayOrder, nominees: [{ name, description, imageUrl }] }]`). Usa "encontra ou cria" para os indicados, sempre associa, e roda tudo numa transação. Evita cadastrar cerca de 30 categorias, 100 indicados e 150 vínculos pelo Swagger, um por um.
+**Importação (recomendada para o dia 05/12):** `POST /api/admin/catalog/import` com um JSON agrupado por categoria (`[{ category, description, displayOrder, nominees: [{ name, description, imageUrl }] }]`). Usa "encontra ou cria" para os indicados, sempre associa, e roda tudo numa transação. Evita cadastrar cerca de 30 categorias, 100 indicados e 150 vínculos pelo Swagger, um por um.
 
 ### Autenticação (Identity + cookie, endpoints próprios)
 

@@ -4,6 +4,7 @@ namespace Palpitheon.Api.Features.Catalog;
 
 public record CatalogCategoryImport(
     [Required, MaxLength(100)] string Category,
+    [MaxLength(300)] string? Description,
     int DisplayOrder,
     [Required] IReadOnlyList<CatalogNomineeImport> Nominees);
 

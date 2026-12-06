@@ -33,6 +33,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
         builder.Entity<Category>(e =>
         {
             e.Property(c => c.Name).HasMaxLength(100);
+            e.Property(c => c.Description).HasMaxLength(300);
             e.HasIndex(c => c.Name).IsUnique();
         });
 

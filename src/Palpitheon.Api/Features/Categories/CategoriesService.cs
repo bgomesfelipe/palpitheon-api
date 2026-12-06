@@ -33,11 +33,17 @@ public class CategoriesService(AppDbContext db)
         if (await NameTakenAsync(name, exceptId: null, ct))
             return Result<CategoryResponse>.Conflict($"Já existe uma categoria chamada \"{name}\".");
 
-        var category = new Category { Name = name, DisplayOrder = request.DisplayOrder };
+        var category = new Category
+        {
+            Name = name,
+            Description = Normalize(request.Description),
+            DisplayOrder = request.DisplayOrder
+        };
         db.Categories.Add(category);
         await db.SaveChangesAsync(ct);
 
-        return Result<CategoryResponse>.Ok(new CategoryResponse(category.Id, category.Name, category.DisplayOrder, []));
+        return Result<CategoryResponse>.Ok(new CategoryResponse(
+            category.Id, category.Name, category.Description, category.DisplayOrder, []));
     }
 
     public async Task<Result> UpdateAsync(int id, CategoryRequest request, CancellationToken ct)
@@ -51,6 +57,7 @@ public class CategoriesService(AppDbContext db)
             return Result.Conflict($"Já existe uma categoria chamada \"{name}\".");
 
         category.Name = name;
+        category.Description = Normalize(request.Description);
         category.DisplayOrder = request.DisplayOrder;
         await db.SaveChangesAsync(ct);
         return Result.Ok();
@@ -88,10 +95,14 @@ public class CategoriesService(AppDbContext db)
     private Task<bool> NameTakenAsync(string name, int? exceptId, CancellationToken ct) =>
         db.Categories.AnyAsync(c => c.Name.ToLower() == name.ToLower() && c.Id != exceptId, ct);
 
+    private static string? Normalize(string? value) =>
+        string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+
     private static readonly System.Linq.Expressions.Expression<Func<Category, CategoryResponse>> ToResponse =
         c => new CategoryResponse(
             c.Id,
             c.Name,
+            c.Description,
             c.DisplayOrder,
             c.Nominations
                 .OrderBy(n => n.Nominee.Name)

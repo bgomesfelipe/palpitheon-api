@@ -7,7 +7,7 @@ namespace Palpitheon.Api.Features.Catalog;
 /// <summary>
 /// Importa o catálogo (categorias, indicados e indicações) de uma vez.
 /// Idempotente: reimportar o mesmo JSON não duplica nada; serve também para corrigir
-/// display_order e image_url.
+/// display_order, a descrição das categorias e image_url.
 /// </summary>
 public class CatalogService(AppDbContext db)
 {
@@ -28,17 +28,33 @@ public class CatalogService(AppDbContext db)
         foreach (var item in catalog)
         {
             var categoryName = item.Category.Trim();
+            var categoryDescription = Normalize(item.Description);
             if (!categories.TryGetValue(categoryName.ToLowerInvariant(), out var category))
             {
-                category = new Category { Name = categoryName, DisplayOrder = item.DisplayOrder };
+                category = new Category
+                {
+                    Name = categoryName,
+                    Description = categoryDescription,
+                    DisplayOrder = item.DisplayOrder
+                };
                 db.Categories.Add(category);
                 categories[categoryName.ToLowerInvariant()] = category;
                 categoriesCreated++;
             }
-            else if (category.DisplayOrder != item.DisplayOrder)
+            else
             {
-                category.DisplayOrder = item.DisplayOrder;
-                categoriesUpdated++;
+                var changed = false;
+                if (category.DisplayOrder != item.DisplayOrder)
+                {
+                    category.DisplayOrder = item.DisplayOrder;
+                    changed = true;
+                }
+                if (categoryDescription is not null && category.Description != categoryDescription)
+                {
+                    category.Description = categoryDescription;
+                    changed = true;
+                }
+                if (changed) categoriesUpdated++;
             }
 
             foreach (var n in item.Nominees)

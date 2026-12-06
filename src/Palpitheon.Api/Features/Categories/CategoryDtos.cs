@@ -4,11 +4,13 @@ namespace Palpitheon.Api.Features.Categories;
 
 public record CategoryRequest(
     [Required, MaxLength(100)] string Name,
-    int DisplayOrder);
+    int DisplayOrder,
+    [MaxLength(300)] string? Description);
 
 public record CategoryResponse(
     int Id,
     string Name,
+    string? Description,
     int DisplayOrder,
     IReadOnlyList<CategoryNomineeResponse> Nominees);
 
