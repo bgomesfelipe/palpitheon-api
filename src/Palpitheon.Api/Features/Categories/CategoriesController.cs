@@ -44,7 +44,16 @@ public class CategoriesController(CategoriesService service) : ControllerBase
     [HttpDelete("admin/categories/{id:int}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Delete(int id, CancellationToken ct) =>
         this.ToNoContent(await service.DeleteAsync(id, ct));
+
+    /// <summary>Remove todas as categorias, indicações, indicados e palpites.</summary>
+    [Authorize(Roles = Roles.Admin)]
+    [HttpDelete("admin/categories")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> DeleteAll(CancellationToken ct)
+    {
+        await service.DeleteAllAsync(ct);
+        return NoContent();
+    }
 }

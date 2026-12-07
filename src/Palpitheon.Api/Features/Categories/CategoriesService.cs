@@ -65,15 +65,12 @@ public class CategoriesService(AppDbContext db)
 
     /// <summary>
     /// Apaga a categoria com as indicações dela e os indicados que ficarem órfãos.
-    /// Bloqueia (409) se alguém já palpitou na categoria.
+    /// Os palpites feitos na categoria são apagados junto.
     /// </summary>
     public async Task<Result> DeleteAsync(int id, CancellationToken ct)
     {
         if (!await db.Categories.AnyAsync(c => c.Id == id, ct))
             return Result.NotFound($"Categoria {id} não encontrada.");
-
-        if (await db.UserPicks.AnyAsync(p => p.CategoryId == id, ct))
-            return Result.Conflict("A categoria já tem palpites e não pode ser removida.");
 
         await using var tx = await db.Database.BeginTransactionAsync(ct);
 
@@ -82,6 +79,7 @@ public class CategoriesService(AppDbContext db)
             .Select(n => n.NomineeId)
             .ToListAsync(ct);
 
+        await db.UserPicks.Where(p => p.CategoryId == id).ExecuteDeleteAsync(ct);
         await db.Nominations.Where(n => n.CategoryId == id).ExecuteDeleteAsync(ct);
         await db.Categories.Where(c => c.Id == id).ExecuteDeleteAsync(ct);
         await db.Nominees
@@ -90,6 +88,23 @@ public class CategoriesService(AppDbContext db)
 
         await tx.CommitAsync(ct);
         return Result.Ok();
+    }
+
+    /// <summary>
+    /// Apaga todas as categorias, com todos os palpites, indicações e indicados.
+    /// Devolve quantas categorias foram removidas.
+    /// </summary>
+    public async Task<int> DeleteAllAsync(CancellationToken ct)
+    {
+        await using var tx = await db.Database.BeginTransactionAsync(ct);
+
+        await db.UserPicks.ExecuteDeleteAsync(ct);
+        await db.Nominations.ExecuteDeleteAsync(ct);
+        var deleted = await db.Categories.ExecuteDeleteAsync(ct);
+        await db.Nominees.ExecuteDeleteAsync(ct);
+
+        await tx.CommitAsync(ct);
+        return deleted;
     }
 
     private Task<bool> NameTakenAsync(string name, int? exceptId, CancellationToken ct) =>
